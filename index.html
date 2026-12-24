@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Snap! Windy Clothesline · 찰칵! 바람 빨랫줄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<!-- Pi Network SDK v2 (for Pi Browser hosting) -->
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  :root {
+    --sky-top: #38B6F0;
+    --sky-mid: #7AD7F7;
+    --sky-bot: #DDF7FF;
+    --cloud: rgba(255, 255, 255, 0.92);
+    --sun: #FFE066;
+    --sun-glow: rgba(255, 224, 102, 0.52);
+    --sun-beam: rgba(255, 241, 168, 0.30);
+    --sun-beam-edge: rgba(255, 214, 70, 0.72);
+    --roof: #E87D5A;
+    --roof-dark: #C85A3A;
+    --line-color: #FFFDF7;
+    --line-shadow: rgba(24, 96, 138, 0.25);
+    --ink: #16324A;
+    --ink-soft: #2D5370;
+    --pill-bg: rgba(255, 255, 255, 0.90);
+    --pill-shadow: rgba(15, 76, 117, 0.16);
+    --accent: #FF6B81;
+    --accent-dark: #D9455D;
+    --pi-purple: #6F3598;
+    --pi-purple-dark: #4E2070;
+    --gold-dark: #D48806;
+    --fever-top: #FF9A9E;
+    --fever-mid: #FAD0C4;
+    --fever-bot: #FFF1B8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sky-top: #1E1B3A;
+      --sky-mid: #3C356E;
+      --sky-bot: #7B5C8E;
+      --cloud: rgba(235, 224, 255, 0.22);
+      --sun: #FFD166;
+      --sun-glow: rgba(255, 209, 102, 0.38);
+      --sun-beam: rgba(255, 224, 128, 0.18);
+      --sun-beam-edge: rgba(255, 209, 102, 0.65);
+      --roof: #4A304A;
+      --roof-dark: #301E33;
+      --line-color: #F4EEFF;
+      --line-shadow: rgba(10, 8, 28, 0.45);
+      --ink: #FFF8EC;
+      --ink-soft: #D7CEEB;
+      --pill-bg: rgba(32, 28, 62, 0.88);
+      --pill-shadow: rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-bot) 100%);
+    touch-action: manipulation;
+  }
+
+  body.fever {
+    background: linear-gradient(180deg, var(--fever-top) 0%, var(--fever-mid) 55%, var(--fever-bot) 100%);
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage.shake { animation: microShake 0.22s ease; }
+
+  @keyframes microShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-4px, 2px); }
+    55% { transform: translate(4px, -2px); }
+    80% { transform: translate(-2px, -1px); }
+  }
+
+  .sun {
+    position: absolute;
+    top: 38px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #FFF8C4 0%, var(--sun) 62%, #FFC43D 100%);
+    box-shadow: 0 0 0 18px var(--sun-glow), 0 0 60px var(--sun-glow);
+    pointer-events: none;
+    z-index: 1;
+    transition: transform 0.3s ease;
+  }
+
+  body.fever .sun {
+    transform: translateX(-50%) scale(1.22);
+    box-shadow: 0 0 0 28px rgba(255, 224, 102, 0.65), 0 0 90px rgba(255, 160, 100, 0.8);
+  }
+
+  .sun-beam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(36%, 170px);
+    background: linear-gradient(180deg, rgba(255, 246, 178, 0.42) 0%, var(--sun-beam) 68%, rgba(255, 241, 168, 0.08) 100%);
+    border-left: 2.5px dashed var(--sun-beam-edge);
+    border-right: 2.5px dashed var(--sun-beam-edge);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .sun-beam-label {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 74px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Jua', sans-serif;
+    font-size: 13px;
+    color: #9A6400;
+    background: rgba(255, 248, 200, 0.94);
+    padding: 3px 11px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(154, 100, 0, 0.16);
+    white-space: nowrap;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .bg-cloud {
+    position: absolute;
+    background: var(--cloud);
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 1;
+    animation: driftCloud linear infinite;
+  }
+  .bg-cloud::before, .bg-cloud::after {
+    content: '';
+    position: absolute;
+    background: var(--cloud);
+    border-radius: 50%;
+  }
+  .c1 { width: 98px; height: 28px; top: 14%; animation-duration: 38s; }
+  .c1::before { width: 44px; height: 44px; top: -22px; left: 16px; }
+  .c1::after { width: 32px; height: 32px; top: -14px; left: 48px; }
+  .c2 { width: 120px; height: 32px; top: 44%; animation-duration: 48s; animation-delay: -18s; opacity: 0.78; }
+  .c2::before { width: 52px; height: 52px; top: -24px; left: 24px; }
+  .c2::after { width: 38px; height: 38px; top: -16px; left: 64px; }
+  .c3 { width: 82px; height: 24px; top: 72%; animation-duration: 32s; animation-delay: -9s; opacity: 0.7; }
+  .c3::before { width: 36px; height: 36px; top: -18px; left: 14px; }
+  .c3::after { width: 26px; height: 26px; top: -12px; left: 40px; }
+  @keyframes driftCloud {
+    from { transform: translateX(-160px); }
+    to { transform: translateX(calc(100vw + 160px)); }
+  }
+
+  .rooftop {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: calc(74px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, var(--roof) 0%, var(--roof-dark) 100%);
+    border-top: 6px solid rgba(255, 255, 255, 0.25);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .roof-tile {
+    width: 100%; height: 12px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 22px, transparent 22px, transparent 44px);
+  }
+
+  .hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 8px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .pill {
+    background: var(--pill-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 999px;
+    padding: 6px 13px;
+    box-shadow: 0 4px 12px var(--pill-shadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .pill .num {
+    font-family: 'Jua', sans-serif;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .pill.time-low {
+    background: #FF6B81;
+    color: #fff;
+    animation: pulseUrgent 0.55s ease infinite alternate;
+  }
+  @keyframes pulseUrgent {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  .hud-right { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    border: none;
+    background: var(--pill-bg);
+    color: var(--ink);
+    min-width: 42px;
+    height: 42px;
+    padding: 0 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px var(--pill-shadow);
+    transition: transform 0.12s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+
+  .field {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    z-index: 10;
+    min-height: 0;
+  }
+
+  .rope {
+    position: absolute;
+    left: -10px; right: -10px;
+    height: 36px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .rope svg { width: 100%; height: 100%; overflow: visible; }
+  .rope-path {
+    fill: none;
+    stroke: var(--line-color);
+    stroke-width: 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 3px 3px var(--line-shadow));
+  }
+
+  .item {
+    position: absolute;
+    width: 74px; height: 82px;
+    margin-left: -37px; margin-top: -12px;
+    border: none; background: transparent; padding: 0;
+    cursor: pointer;
+    z-index: 8;
+    touch-action: manipulation;
+    transform-origin: 50% 8px;
+    will-change: transform, left, top;
+  }
+  .item .sprite {
+    width: 100%; height: 100%; display: block;
+    transition: transform 0.1s ease;
+    filter: drop-shadow(0 6px 8px rgba(20, 60, 90, 0.20));
+  }
+  .item:active .sprite { transform: scale(0.9); }
+  .item.in-zone .sprite {
+    filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.95)) drop-shadow(0 6px 8px rgba(20, 60, 90, 0.18));
+  }
+  .item.snapped {
+    z-index: 11;
+    animation: swingCloth 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes swingCloth {
+    from { transform: rotate(-6deg); }
+    to { transform: rotate(6deg); }
+  }
+  .item.pairing {
+    z-index: 15;
+    pointer-events: none;
+    transition: left 0.34s cubic-bezier(0.3, 1.4, 0.5, 1), top 0.34s cubic-bezier(0.3, 1.4, 0.5, 1), transform 0.34s ease, opacity 0.28s ease 0.18s;
+  }
+  .item.evil {
+    width: 78px; height: 64px;
+    margin-left: -39px; margin-top: -32px;
+    z-index: 12;
+  }
+  .pin-svg {
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    width: 24px; height: 30px;
+    pointer-events: none;
+    animation: snapPin 0.2s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  @keyframes snapPin {
+    0% { transform: translateX(-50%) scale(1.6) rotate(-18deg); }
+    100% { transform: translateX(-50%) scale(1) rotate(0deg); }
+  }
+
+  .tray {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    z-index: 15;
+    pointer-events: none;
+    padding: 0 16px;
+  }
+  .combo-badge {
+    font-family: 'Jua', sans-serif;
+    font-size: 18px;
+    color: #fff;
+    background: var(--accent);
+    padding: 6px 16px;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 var(--accent-dark);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .combo-badge.show { opacity: 1; transform: scale(1); }
+  .fever-pill {
+    font-family: 'Jua', sans-serif;
+    font-size: 16px;
+    color: #7D4400;
+    background: #FFE066;
+    padding: 6px 16px;
+    border-radius: 999px;
+    box-shadow: 0 4px 0 var(--gold-dark);
+    display: none;
+    animation: pulseUrgent 0.4s ease infinite alternate;
+  }
+  body.fever .fever-pill { display: inline-block; }
+
+  .pop-text {
+    position: absolute;
+    font-family: 'Jua', sans-serif;
+    font-size: 22px;
+    color: #fff;
+    text-shadow: 0 3px 0 rgba(22, 50, 74, 0.45);
+    pointer-events: none;
+    z-index: 30;
+    white-space: nowrap;
+    animation: floatUp 0.85s ease-out forwards;
+  }
+  .pop-text.perfect { color: #FFE66D; font-size: 26px; text-shadow: 0 3px 0 #9E5A00; }
+  .pop-text.pair { color: #FF7B9C; font-size: 28px; text-shadow: 0 3px 0 #8E1B3A; }
+  .pop-text.miss { color: #DCE6EE; font-size: 18px; }
+  .pop-text.fever { color: #FFEA70; font-size: 30px; text-shadow: 0 3px 0 #C24914; }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+    25% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); }
+    100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+  }
+
+  .confetti {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 28;
+    animation: burst 0.72s ease-out forwards;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.35) rotate(var(--rot)); }
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: rgba(18, 52, 82, 0.30);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    overflow-y: auto;
+  }
+  .overlay.hidden { display: none; }
+
+  .panel {
+    width: 100%;
+    max-width: 380px;
+    background: var(--pill-bg);
+    color: var(--ink);
+    border-radius: 28px;
+    padding: 22px 20px 20px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(14, 52, 88, 0.28);
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .pi-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--pi-purple);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--pi-purple-dark);
+  }
+  .pi-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pi-purple-dark); }
+  .pi-chip.connected { background: #22A06B; box-shadow: 0 3px 0 #16794F; }
+
+  .lang-chip {
+    background: rgba(78, 197, 241, 0.2);
+    color: var(--ink);
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hero-icon {
+    width: 82px; height: 64px;
+    margin: 0 auto 6px;
+    display: block;
+    animation: swingCloth 1.8s ease-in-out infinite alternate;
+  }
+
+  .panel h1 {
+    font-family: 'Jua', sans-serif;
+    font-size: 29px;
+    margin: 0 0 6px;
+    line-height: 1.15;
+  }
+  .panel .lead {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+  }
+
+  .rules {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    text-align: left;
+    margin: 0 0 14px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(78, 197, 241, 0.14);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .rule-row { display: flex; align-items: center; gap: 8px; }
+  .rule-badge {
+    width: 24px; height: 24px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.82);
+  }
+
+  /* Skin selector bar */
+  .skin-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .skin-btn {
+    border: 2px solid transparent;
+    background: rgba(78, 197, 241, 0.14);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .skin-btn.active {
+    border-color: var(--accent);
+    background: rgba(255, 107, 129, 0.14);
+  }
+  .skin-btn .price {
+    font-size: 11px;
+    color: var(--pi-purple);
+    font-weight: 800;
+  }
+  .skin-btn.owned .price { color: #22A06B; }
+
+  .play-btn {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 18px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Jua', sans-serif;
+    font-size: 21px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--accent-dark);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--accent-dark); }
+
+  .pi-boost-btn {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 14px;
+    background: var(--pi-purple);
+    color: #fff;
+    font-family: 'Jua', sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--pi-purple-dark);
+  }
+  .pi-boost-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--pi-purple-dark); }
+  .pi-boost-btn.active { background: #22A06B; box-shadow: 0 4px 0 #16794F; }
+
+  .best-line {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .status-toast {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(22, 50, 74, 0.92);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+  .status-toast.show { opacity: 1; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0 16px;
+  }
+  .stat-box {
+    background: rgba(78, 197, 241, 0.14);
+    border-radius: 16px;
+    padding: 12px 6px;
+  }
+  .stat-box .val {
+    font-family: 'Jua', sans-serif;
+    font-size: 24px;
+    display: block;
+    line-height: 1.1;
+  }
+  .stat-box .lbl {
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: block;
+    margin-top: 4px;
+  }
+  .new-record {
+    display: inline-block;
+    background: #FFE066;
+    color: #7A4700;
+    font-family: 'Jua', sans-serif;
+    font-size: 14px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .new-record.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="sun-beam" aria-hidden="true"></div>
+  <div class="sun-beam-label" id="sunLabel">햇살 존 · 찰칵!</div>
+
+  <div class="bg-cloud c1" aria-hidden="true"></div>
+  <div class="bg-cloud c2" aria-hidden="true"></div>
+  <div class="bg-cloud c3" aria-hidden="true"></div>
+
+  <header class="hud">
+    <div class="pill" aria-label="score">
+      <span id="scoreLbl">점수</span>
+      <span class="num" id="scoreEl">0</span>
+    </div>
+    <div class="pill" id="timePill" aria-label="time">
+      <span>⏱</span>
+      <span class="num" id="timeEl">45</span>
+    </div>
+    <div class="hud-right">
+      <button class="icon-btn" id="hudLangBtn" type="button">EN</button>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="sound">🔊</button>
+    </div>
+  </header>
+
+  <main class="field" id="field">
+    <div class="rope" style="top: 19%"><svg viewBox="0 0 400 36" preserveAspectRatio="none"><path class="rope-path" d="M 0 6 Q 200 34 400 6" /></svg></div>
+    <div class="rope" style="top: 45%"><svg viewBox="0 0 400 36" preserveAspectRatio="none"><path class="rope-path" d="M 0 6 Q 200 34 400 6" /></svg></div>
+    <div class="rope" style="top: 71%"><svg viewBox="0 0 400 36" preserveAspectRatio="none"><path class="rope-path" d="M 0 6 Q 200 34 400 6" /></svg></div>
+  </main>
+
+  <div class="tray" aria-hidden="true">
+    <span class="combo-badge" id="comboBadge">2 콤보!</span>
+    <span class="fever-pill" id="feverPill">햇살 피버 ×2!</span>
+  </div>
+
+  <div class="rooftop" aria-hidden="true"><div class="roof-tile"></div></div>
+
+  <!-- Start Overlay -->
+  <section class="overlay" id="startOverlay">
+    <div class="panel">
+      <div class="top-row">
+        <button class="pi-chip" id="piLoginBtn" type="button">π Connect Pi</button>
+        <button class="lang-chip" id="langBtn" type="button">EN / 한글</button>
+      </div>
+      <svg class="hero-icon" viewBox="0 0 110 88" aria-hidden="true">
+        <g transform="translate(8,8)">
+          <rect x="20" y="0" width="12" height="22" rx="4" fill="#D99B52"/>
+          <path d="M12 16 L40 16 L40 48 C40 62 28 70 16 70 L8 70 C2 70 0 62 4 56 L12 46 Z" fill="#FF7B9C"/>
+          <circle cx="22" cy="36" r="2.8" fill="#16324A"/>
+          <circle cx="32" cy="36" r="2.8" fill="#16324A"/>
+          <path d="M24 42 Q27 46 30 42" stroke="#16324A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(52,14) rotate(8)">
+          <rect x="20" y="0" width="12" height="22" rx="4" fill="#D99B52"/>
+          <rect x="4" y="16" width="44" height="46" rx="14" fill="#FFD166"/>
+          <circle cx="19" cy="36" r="2.8" fill="#16324A"/>
+          <circle cx="33" cy="36" r="2.8" fill="#16324A"/>
+          <path d="M22 43 Q26 47 30 43" stroke="#16324A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <h1 id="titleEl">찰칵! 바람 빨랫줄</h1>
+      <p class="lead" id="leadEl">바람 타고 날아오는 빨래를<br><strong>햇살 존</strong>에서 찰칵! 집게로 집어 주세요</p>
+      <div class="rules" id="rulesEl"></div>
+
+      <div class="skin-row" aria-label="clothespin skins">
+        <button class="skin-btn owned active" data-skin="wood" type="button">
+          <span>🪵</span><span id="skinWoodLbl">우드 집게</span><span class="price" id="skinWoodPrice">무료</span>
+        </button>
+        <button class="skin-btn" data-skin="rainbow" type="button">
+          <span>🌈</span><span id="skinRainbowLbl">무지개</span><span class="price" id="skinRainbowPrice">0.5 π</span>
+        </button>
+        <button class="skin-btn" data-skin="gold" type="button">
+          <span>👑</span><span id="skinGoldLbl">황금 집게</span><span class="price" id="skinGoldPrice">1.0 π</span>
+        </button>
+      </div>
+
+      <button class="play-btn" id="startBtn" type="button">한 판 시작하기!</button>
+      <button class="pi-boost-btn" id="boostBtn" type="button">π +15초 보너스 타임 (0.1 π)</button>
+      <div class="best-line" id="startBestLine">최고 기록: 아직 없음</div>
+    </div>
+  </section>
+
+  <!-- Result Overlay -->
+  <section class="overlay hidden" id="resultOverlay">
+    <div class="panel">
+      <div class="new-record hidden" id="newRecordBadge">새 최고 기록! 🎉</div>
+      <h1 id="resultTitle">햇살 가득 완료!</h1>
+      <p class="lead" id="resultSub"></p>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="val" id="resScore">0</span><span class="lbl" id="resScoreLbl">최종 점수</span></div>
+        <div class="stat-box"><span class="val" id="resPairs">0</span><span class="lbl" id="resPairsLbl">짝꿍 매치</span></div>
+        <div class="stat-box"><span class="val" id="resBest">0</span><span class="lbl" id="resBestLbl">최고 기록</span></div>
+      </div>
+      <button class="play-btn" id="retryBtn" type="button">다시 한 판!</button>
+      <button class="pi-boost-btn" id="resBoostBtn" type="button">π +15초 보너스 받고 다시하기 (0.1 π)</button>
+      <div class="best-line" id="playCountLine"></div>
+    </div>
+  </section>
+</div>
+
+<div class="status-toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   * Pi Network Hackathon Config
+   * Replace BACKEND_URL with your live Node/Flask server URL
+   * that handles /payments/approve and /payments/complete.
+   * When SANDBOX_MODE = true, Pi Testnet is used.
+   * Outside Pi Browser, demo mode activates automatically.
+   * ========================================================= */
+  const PI_CONFIG = {
+    SANDBOX_MODE: true,
+    BACKEND_URL: '', // e.g. 'https://your-server.example.com'
+  };
+
+  let piUser = null;
+  let piReady = false;
+  if (typeof window.Pi !== 'undefined') {
+    try {
+      window.Pi.init({ version: '2.0', sandbox: PI_CONFIG.SANDBOX_MODE });
+      piReady = true;
+    } catch (e) {
+      piReady = false;
+    }
+  }
+
+  // i18n dictionary
+  const I18N = {
+    ko: {
+      title: '찰칵! 바람 빨랫줄',
+      lead: '바람 타고 날아오는 빨래를<br><strong>햇살 존</strong>에서 찰칵! 집게로 집어 주세요',
+      sunLabel: '햇살 존 · 찰칵!',
+      score: '점수',
+      feverPill: '햇살 피버 ×2!',
+      combo: (n) => `${n} 콤보!`,
+      rules: [
+        ['☀️', '가운데 <strong>햇살 존</strong>에서 터치하면 퍼펙트!'],
+        ['🧦', '<strong>같은 색 2개</strong>를 집으면 짝꿍 보너스 팡!'],
+        ['🌧️', '장난꾸러기 <strong>먹구름</strong>은 톡 터뜨려 무지개로!'],
+        ['✨', '<strong>황금 양말</strong>을 집으면 5초간 점수 2배!'],
+      ],
+      startBtn: '한 판 시작하기!',
+      retryBtn: '다시 한 판!',
+      boostBtn: 'π +15초 보너스 타임 (0.1 π)',
+      boostBtnReady: '✅ +15초 보너스 적용됨 (총 60초)',
+      resBoostBtn: 'π +15초 보너스 받고 다시하기 (0.1 π)',
+      skinWood: '우드 집게',
+      skinRainbow: '무지개',
+      skinGold: '황금 집게',
+      free: '무료',
+      owned: '보유중',
+      equipped: '장착중',
+      bestNone: '최고 기록: 아직 없음',
+      bestText: (s, c) => `최고 기록: ${s.toLocaleString()}점 · 총 ${c}판`,
+      newRecord: '새 최고 기록! 🎉',
+      resHigh: '빨래 요정 등극! ✨',
+      resMid: '뽀송뽀송 완벽해요!',
+      resLow: '신나는 한 판이었어요!',
+      resSubBest: '방금 새 최고 기록을 세우셨어요!',
+      resSubPairs: (p) => `짝꿍 ${p}쌍을 하늘에서 만났어요`,
+      resScore: '최종 점수',
+      resPairs: '짝꿍 매치',
+      resBest: '최고 기록',
+      playCount: (c, p) => `누적 ${c}판 · 총 짝꿍 ${p}쌍`,
+      snapPerfect: (pts) => `찰칵! +${pts}`,
+      snapOk: '집었다! +40',
+      pairPop: (pts) => `짝꿍! +${pts}`,
+      cloudPop: '무지개 팡! +150',
+      feverPop: '햇살 피버 ×2! +250',
+      connectPi: 'π Connect Pi',
+      toastDemoLogin: '데모 모드: Pioneer_Demo로 연결됐어요!',
+      toastLoginOk: (u) => `@${u}님 반가워요!`,
+      toastDemoBuy: (name) => `데모 모드: ${name} 적용 완료!`,
+      toastPayOk: (name) => `결제 완료: ${name} 적용!`,
+      toastPayCancel: '결제가 취소됐어요.',
+      toastNoBackend: '백엔드 미연결 · 데모로 적용했어요',
+      langSwitch: 'EN',
+    },
+    en: {
+      title: 'Snap! Windy Clothesline',
+      lead: 'Catch breezy laundry in the<br><strong>Sunbeam Zone</strong> and match pairs!',
+      sunLabel: 'Sunbeam · SNAP!',
+      score: 'Score',
+      feverPill: 'Sun Fever ×2!',
+      combo: (n) => `${n} Combo!`,
+      rules: [
+        ['☀️', 'Snap inside the <strong>Sunbeam Zone</strong> for Perfect!'],
+        ['🧦', 'Clip <strong>2 matching colors</strong> for a Pair Bonus!'],
+        ['🌧️', 'Pop grumpy <strong>Rainclouds</strong> for Rainbow pts!'],
+        ['✨', 'Grab a <strong>Golden Sock</strong> for 5s Fever ×2!'],
+      ],
+      startBtn: 'Play Now!',
+      retryBtn: 'Play Again!',
+      boostBtn: 'π +15s Bonus Time (0.1 π)',
+      boostBtnReady: '✅ +15s Bonus Active (60s Round)',
+      resBoostBtn: 'π Replay with +15s Bonus (0.1 π)',
+      skinWood: 'Wood Pin',
+      skinRainbow: 'Rainbow',
+      skinGold: 'Golden Pin',
+      free: 'Free',
+      owned: 'Owned',
+      equipped: 'Equipped',
+      bestNone: 'Best: Not played yet',
+      bestText: (s, c) => `Best: ${s.toLocaleString()} pts · ${c} plays`,
+      newRecord: 'New High Score! 🎉',
+      resHigh: 'Laundry Legend! ✨',
+      resMid: 'Fresh & Sunny Win!',
+      resLow: 'Breezy Fun Round!',
+      resSubBest: 'You just beat your best record!',
+      resSubPairs: (p) => `You matched ${p} pairs in the sky`,
+      resScore: 'Score',
+      resPairs: 'Pairs',
+      resBest: 'Best',
+      playCount: (c, p) => `${c} plays · ${p} total pairs`,
+      snapPerfect: (pts) => `SNAP! +${pts}`,
+      snapOk: 'Got it! +40',
+      pairPop: (pts) => `PAIR! +${pts}`,
+      cloudPop: 'POP! +150',
+      feverPop: 'FEVER ×2! +250',
+      connectPi: 'π Connect Pi',
+      toastDemoLogin: 'Demo mode: connected as @Pioneer_Demo',
+      toastLoginOk: (u) => `Welcome, @${u}!`,
+      toastDemoBuy: (name) => `Demo mode: unlocked ${name}!`,
+      toastPayOk: (name) => `Payment complete: ${name}!`,
+      toastPayCancel: 'Payment cancelled.',
+      toastNoBackend: 'No backend set · unlocked in demo mode',
+      langSwitch: '한글',
+    },
+  };
+
+  let lang = localStorage.getItem('lang') || 'ko';
+  const BASE_SECONDS = 45;
+
+  const CLOTH_TYPES = [
+    { id: 'pink', color: '#FF7B9C', shade: '#F0567E', shape: 'sock' },
+    { id: 'yellow', color: '#FFD166', shade: '#F4B433', shape: 'kerchief' },
+    { id: 'mint', color: '#58E09B', shade: '#31C27A', shape: 'mitten' },
+    { id: 'purple', color: '#B388FF', shade: '#8E5BF5', shape: 'towel' },
+    { id: 'orange', color: '#FF9F43', shade: '#E67E22', shape: 'beanie' },
+  ];
+
+  // State saved in localStorage
+  let bestScore = parseInt(localStorage.getItem('best_score') || '0', 10) || 0;
+  let totalPairs = parseInt(localStorage.getItem('total_pairs') || '0', 10) || 0;
+  let playCount = parseInt(localStorage.getItem('play_count') || '0', 10) || 0;
+  let soundOn = localStorage.getItem('sound_on') !== 'off';
+  let ownedSkins = JSON.parse(localStorage.getItem('owned_skins') || '["wood"]');
+  let activeSkin = localStorage.getItem('active_skin') || 'wood';
+  let bonusTimeArmed = false;
+
+  // DOM
+  const stage = document.getElementById('stage');
+  const field = document.getElementById('field');
+  const scoreEl = document.getElementById('scoreEl');
+  const scoreLbl = document.getElementById('scoreLbl');
+  const timeEl = document.getElementById('timeEl');
+  const timePill = document.getElementById('timePill');
+  const comboBadge = document.getElementById('comboBadge');
+  const feverPill = document.getElementById('feverPill');
+  const sunLabel = document.getElementById('sunLabel');
+  const soundBtn = document.getElementById('soundBtn');
+  const langBtn = document.getElementById('langBtn');
+  const hudLangBtn = document.getElementById('hudLangBtn');
+  const piLoginBtn = document.getElementById('piLoginBtn');
+  const startOverlay = document.getElementById('startOverlay');
+  const resultOverlay = document.getElementById('resultOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const retryBtn = document.getElementById('retryBtn');
+  const boostBtn = document.getElementById('boostBtn');
+  const resBoostBtn = document.getElementById('resBoostBtn');
+  const titleEl = document.getElementById('titleEl');
+  const leadEl = document.getElementById('leadEl');
+  const rulesEl = document.getElementById('rulesEl');
+  const startBestLine = document.getElementById('startBestLine');
+  const newRecordBadge = document.getElementById('newRecordBadge');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultSub = document.getElementById('resultSub');
+  const resScore = document.getElementById('resScore');
+  const resPairs = document.getElementById('resPairs');
+  const resBest = document.getElementById('resBest');
+  const resScoreLbl = document.getElementById('resScoreLbl');
+  const resPairsLbl = document.getElementById('resPairsLbl');
+  const resBestLbl = document.getElementById('resBestLbl');
+  const playCountLine = document.getElementById('playCountLine');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  }
+
+  function t() { return I18N[lang]; }
+
+  function applyI18n() {
+    const d = t();
+    titleEl.textContent = d.title;
+    leadEl.innerHTML = d.lead;
+    sunLabel.textContent = d.sunLabel;
+    scoreLbl.textContent = d.score;
+    feverPill.textContent = d.feverPill;
+    startBtn.textContent = d.startBtn;
+    retryBtn.textContent = d.retryBtn;
+    boostBtn.textContent = bonusTimeArmed ? d.boostBtnReady : d.boostBtn;
+    boostBtn.classList.toggle('active', bonusTimeArmed);
+    resBoostBtn.textContent = d.resBoostBtn;
+    resScoreLbl.textContent = d.resScore;
+    resPairsLbl.textContent = d.resPairs;
+    resBestLbl.textContent = d.resBest;
+    newRecordBadge.textContent = d.newRecord;
+    hudLangBtn.textContent = d.langSwitch;
+    langBtn.textContent = lang === 'ko' ? 'EN / 한글' : '한글 / EN';
+    piLoginBtn.textContent = piUser ? `π @${piUser.username}` : d.connectPi;
+    piLoginBtn.classList.toggle('connected', !!piUser);
+
+    rulesEl.innerHTML = d.rules
+      .map(([ic, tx]) => `<div class="rule-row"><span class="rule-badge">${ic}</span><span>${tx}</span></div>`)
+      .join('');
+
+    document.getElementById('skinWoodLbl').textContent = d.skinWood;
+    document.getElementById('skinRainbowLbl').textContent = d.skinRainbow;
+    document.getElementById('skinGoldLbl').textContent = d.skinGold;
+
+    document.querySelectorAll('.skin-btn').forEach((btn) => {
+      const s = btn.dataset.skin;
+      const isOwned = ownedSkins.includes(s);
+      btn.classList.toggle('owned', isOwned);
+      btn.classList.toggle('active', activeSkin === s);
+      const priceEl = btn.querySelector('.price');
+      if (activeSkin === s) priceEl.textContent = d.equipped;
+      else if (isOwned) priceEl.textContent = d.owned;
+      else priceEl.textContent = s === 'rainbow' ? '0.5 π' : '1.0 π';
+    });
+
+    startBestLine.textContent = bestScore > 0 ? d.bestText(bestScore, playCount) : d.bestNone;
+  }
+
+  function toggleLang() {
+    lang = lang === 'ko' ? 'en' : 'ko';
+    localStorage.setItem('lang', lang);
+    applyI18n();
+  }
+  langBtn.addEventListener('click', toggleLang);
+  hudLangBtn.addEventListener('click', toggleLang);
+
+  function updateSoundIcon() { soundBtn.textContent = soundOn ? '🔊' : '🔇'; }
+  updateSoundIcon();
+  applyI18n();
+
+  /* ---------------- Pi Network Auth & Payment ---------------- */
+  async function connectPi() {
+    if (!piReady) {
+      piUser = { username: 'Pioneer_Demo', uid: 'demo-user' };
+      applyI18n();
+      showToast(t().toastDemoLogin);
+      return piUser;
+    }
+    try {
+      const scopes = ['username', 'payments'];
+      const auth = await window.Pi.authenticate(scopes, (payment) => {
+        console.log('Incomplete payment found:', payment);
+      });
+      piUser = auth.user;
+      applyI18n();
+      showToast(t().toastLoginOk(piUser.username));
+      return piUser;
+    } catch (err) {
+      console.warn('Pi auth fallback:', err);
+      piUser = { username: 'Pioneer_Demo', uid: 'demo-user' };
+      applyI18n();
+      showToast(t().toastDemoLogin);
+      return piUser;
+    }
+  }
+
+  piLoginBtn.addEventListener('click', connectPi);
+
+  async function purchaseWithPi(itemId, amount, label, onSuccess) {
+    if (!piReady || !PI_CONFIG.BACKEND_URL) {
+      onSuccess();
+      showToast(!piReady ? t().toastDemoBuy(label) : t().toastNoBackend);
+      return;
+    }
+    if (!piUser) await connectPi();
+    try {
+      window.Pi.createPayment(
+        {
+          amount,
+          memo: `Snap! Windy Clothesline - ${label}`,
+          metadata: { itemId },
+        },
+        {
+          onReadyForServerApproval: async (paymentId) => {
+            await fetch(`${PI_CONFIG.BACKEND_URL}/payments/approve`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ paymentId }),
+            });
+          },
+          onReadyForServerCompletion: async (paymentId, txid) => {
+            await fetch(`${PI_CONFIG.BACKEND_URL}/payments/complete`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ paymentId, txid }),
+            });
+            onSuccess();
+            showToast(t().toastPayOk(label));
+          },
+          onCancel: () => showToast(t().toastPayCancel),
+          onError: (err) => {
+            console.error(err);
+            showToast(t().toastPayCancel);
+          },
+        }
+      );
+    } catch (err) {
+      console.error(err);
+      showToast(t().toastPayCancel);
+    }
+  }
+
+  document.querySelectorAll('.skin-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const s = btn.dataset.skin;
+      if (ownedSkins.includes(s)) {
+        activeSkin = s;
+        localStorage.setItem('active_skin', activeSkin);
+        applyI18n();
+        return;
+      }
+      const price = s === 'rainbow' ? 0.5 : 1.0;
+      const label = s === 'rainbow' ? t().skinRainbow : t().skinGold;
+      purchaseWithPi(`skin_${s}`, price, label, () => {
+        if (!ownedSkins.includes(s)) ownedSkins.push(s);
+        activeSkin = s;
+        localStorage.setItem('owned_skins', JSON.stringify(ownedSkins));
+        localStorage.setItem('active_skin', activeSkin);
+        applyI18n();
+      });
+    });
+  });
+
+  boostBtn.addEventListener('click', () => {
+    if (bonusTimeArmed) return;
+    purchaseWithPi('bonus_15s', 0.1, '+15s', () => {
+      bonusTimeArmed = true;
+      timeEl.textContent = String(BASE_SECONDS + 15);
+      applyI18n();
+    });
+  });
+
+  resBoostBtn.addEventListener('click', () => {
+    purchaseWithPi('bonus_15s', 0.1, '+15s', () => {
+      bonusTimeArmed = true;
+      startGame();
+    });
+  });
+
+  /* ---------------- Audio ---------------- */
+  let audioCtx = null;
+  function getAudio() {
+    if (!soundOn) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function playTone(freq, dur, type = 'sine', vol = 0.14, slideTo = null, delay = 0) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+  function sfxSnap(p) { playTone(p ? 660 : 420, 0.07, 'triangle', 0.18, p ? 920 : 320); if (p) playTone(990, 0.12, 'sine', 0.12, 1180, 0.05); }
+  function sfxPair() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.16, 'triangle', 0.14, null, i * 0.045)); }
+  function sfxCloudPop() { playTone(320, 0.09, 'sine', 0.18, 760); playTone(880, 0.12, 'sine', 0.10, 1240, 0.05); }
+  function sfxFever() { [587.33, 739.99, 880, 1174.66].forEach((f, i) => playTone(f, 0.2, 'triangle', 0.16, null, i * 0.055)); }
+  function sfxEnd() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.22, 'sine', 0.13, null, i * 0.07)); }
+
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem('sound_on', soundOn ? 'on' : 'off');
+    updateSoundIcon();
+    if (soundOn) sfxSnap(true);
+  });
+
+  /* ---------------- Sprites ---------------- */
+  function buildClothSVG(shape, color, shade, isGold) {
+    const c = isGold ? '#FFD700' : color;
+    const s = isGold ? '#E59F00' : shade;
+    const face = `<circle cx="29" cy="40" r="2.8" fill="#16324A"/><circle cx="43" cy="40" r="2.8" fill="#16324A"/><circle cx="23" cy="44" r="2.5" fill="rgba(255,107,129,0.45)"/><circle cx="49" cy="44" r="2.5" fill="rgba(255,107,129,0.45)"/><path d="M32 46 Q36 50 40 46" stroke="#16324A" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    const sparkle = isGold ? `<text x="54" y="20" font-size="16">✨</text>` : '';
+    if (shape === 'sock') return `<svg class="sprite" viewBox="0 0 72 80"><path d="M22 10 L50 10 L50 48 C50 64 38 72 22 72 L15 72 C7 72 5 63 11 56 L22 46 Z" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="21" y="10" width="30" height="10" rx="4" fill="${s}"/>${face}${sparkle}</svg>`;
+    if (shape === 'mitten') return `<svg class="sprite" viewBox="0 0 72 80"><path d="M20 26 C20 12 52 12 52 26 L52 44 C60 44 62 55 54 58 L50 58 L50 66 C50 70 46 72 42 72 L30 72 C24 72 20 68 20 62 Z" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="19" y="56" width="34" height="11" rx="5" fill="${s}"/>${face}${sparkle}</svg>`;
+    if (shape === 'beanie') return `<svg class="sprite" viewBox="0 0 72 80"><circle cx="36" cy="14" r="7" fill="${s}" stroke="#fff" stroke-width="2"/><path d="M12 50 C12 24 60 24 60 50 L60 64 C60 68 56 70 52 70 L20 70 C16 70 12 68 12 64 Z" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="10" y="52" width="52" height="14" rx="7" fill="${s}"/>${face}${sparkle}</svg>`;
+    if (shape === 'kerchief') return `<svg class="sprite" viewBox="0 0 72 80"><path d="M12 18 Q36 10 60 18 L60 62 Q36 72 12 62 Z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M12 54 Q36 62 60 54" fill="none" stroke="${s}" stroke-width="5" stroke-linecap="round"/>${face}${sparkle}</svg>`;
+    return `<svg class="sprite" viewBox="0 0 72 80"><rect x="14" y="10" width="44" height="60" rx="12" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="14" y="54" width="44" height="8" rx="3" fill="${s}"/>${face}${sparkle}</svg>`;
+  }
+
+  function buildCloudSVG() {
+    return `<svg class="sprite" viewBox="0 0 78 64"><path d="M18 48 C8 48 6 34 16 30 C16 14 38 10 46 22 C58 14 72 24 68 36 C74 40 72 48 62 48 Z" fill="#576574" stroke="#fff" stroke-width="2.5"/><circle cx="30" cy="34" r="2.8" fill="#fff"/><circle cx="48" cy="34" r="2.8" fill="#fff"/><path d="M26 28 L34 31 M52 28 L44 31" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M33 41 Q39 37 45 41" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M26 52 L24 58 M39 52 L37 59 M52 52 L50 58" stroke="#74B9FF" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  }
+
+  function buildPinSVG() {
+    if (activeSkin === 'rainbow') {
+      return `<svg class="pin-svg" viewBox="0 0 24 30"><rect x="6" y="0" width="5" height="28" rx="2.5" fill="#FF6B81" stroke="#8E1B3A" stroke-width="1"/><rect x="13" y="0" width="5" height="28" rx="2.5" fill="#58E09B" stroke="#1E7B4E" stroke-width="1"/><rect x="4" y="12" width="16" height="4" rx="2" fill="#FFE066"/></svg>`;
+    }
+    if (activeSkin === 'gold') {
+      return `<svg class="pin-svg" viewBox="0 0 24 30"><rect x="6" y="0" width="5" height="28" rx="2.5" fill="#FFD700" stroke="#9A6400" stroke-width="1"/><rect x="13" y="0" width="5" height="28" rx="2.5" fill="#FFE873" stroke="#9A6400" stroke-width="1"/><rect x="4" y="12" width="16" height="4" rx="2" fill="#D48806"/></svg>`;
+    }
+    return `<svg class="pin-svg" viewBox="0 0 24 30"><rect x="6" y="0" width="5" height="28" rx="2.5" fill="#D99B52" stroke="#8E581E" stroke-width="1"/><rect x="13" y="0" width="5" height="28" rx="2.5" fill="#E6AE67" stroke="#8E581E" stroke-width="1"/><rect x="4" y="12" width="16" height="4" rx="2" fill="#8E581E"/></svg>`;
+  }
+
+  /* ---------------- Game Loop ---------------- */
+  let playing = false, score = 0, timeLeft = BASE_SECONDS, combo = 0, pairsThisRound = 0, feverTimer = 0;
+  let entities = [], snappedByColor = {}, lastTs = 0, spawnCooldown = 0, cloudCooldown = 3.2, rafId = null, nextId = 1;
+
+  const fw = () => field.clientWidth || window.innerWidth;
+  const fh = () => field.clientHeight || (window.innerHeight - 140);
+  const lineY = (i, r) => [0.19, 0.45, 0.71][i] * fh() + 24 * 4 * r * (1 - r) + 6;
+  const inSunZone = (x, w) => Math.abs(x - w / 2) <= Math.min(w * 0.18, 85) + 18;
+
+  function addScore(pts) {
+    score += pts * (feverTimer > 0 ? 2 : 1);
+    scoreEl.textContent = score.toLocaleString();
+  }
+  function showPopup(text, x, y, cls = '') {
+    const el = document.createElement('div');
+    el.className = `pop-text ${cls}`;
+    el.textContent = text;
+    el.style.left = `${x}px`; el.style.top = `${y}px`;
+    field.appendChild(el);
+    setTimeout(() => el.remove(), 860);
+  }
+  function spawnConfetti(x, y, colors, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti';
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.35;
+      const dist = 36 + Math.random() * 54;
+      p.style.left = `${x}px`; p.style.top = `${y}px`;
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', `${Math.cos(a) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(a) * dist - 12}px`);
+      p.style.setProperty('--rot', `${(Math.random() - 0.5) * 420}deg`);
+      field.appendChild(p);
+      setTimeout(() => p.remove(), 750);
+    }
+  }
+  function triggerShake() { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+  function updateComboUI() {
+    if (combo >= 2) { comboBadge.textContent = t().combo(combo); comboBadge.classList.add('show'); }
+    else comboBadge.classList.remove('show');
+  }
+  function removeEntity(ent) {
+    ent.dead = true;
+    if (ent.el && ent.el.parentNode) ent.el.remove();
+    entities = entities.filter((e) => e !== ent);
+  }
+
+  function spawnCloth() {
+    const w = fw();
+    const lineIdx = Math.floor(Math.random() * 3);
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const isGold = Math.random() < 0.11;
+    const type = CLOTH_TYPES[Math.floor(Math.random() * CLOTH_TYPES.length)];
+    const baseSpeed = 82 + Math.min(72, (BASE_SECONDS - Math.min(BASE_SECONDS, timeLeft)) * 1.6);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'item';
+    btn.innerHTML = buildClothSVG(type.shape, type.color, type.shade, isGold);
+    const ent = { id: nextId++, kind: 'cloth', typeId: isGold ? 'gold' : type.id, color: isGold ? '#FFD700' : type.color, isGold, lineIdx, x: dir === 1 ? -46 : w + 46, vx: (baseSpeed + Math.random() * 38) * dir, snapped: false, dead: false, el: btn, age: 0 };
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleClothTap(ent); });
+    field.appendChild(btn); entities.push(ent); positionEntity(ent);
+  }
+
+  function spawnCloud() {
+    const w = fw();
+    const lineIdx = Math.floor(Math.random() * 3);
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'item evil';
+    btn.innerHTML = buildCloudSVG();
+    const ent = { id: nextId++, kind: 'cloud', lineIdx, x: dir === 1 ? -50 : w + 50, vx: (70 + Math.random() * 35) * dir, dead: false, el: btn, age: 0 };
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleCloudTap(ent); });
+    field.appendChild(btn); entities.push(ent); positionEntity(ent);
+  }
+
+  function positionEntity(ent) {
+    const w = fw();
+    const r = Math.max(0, Math.min(1, ent.x / w));
+    ent.y = lineY(ent.lineIdx, r) + (ent.kind === 'cloud' ? Math.sin(ent.age * 4) * 7 - 4 : 0);
+    ent.el.style.left = `${ent.x}px`; ent.el.style.top = `${ent.y}px`;
+    if (ent.kind === 'cloth' && !ent.snapped) ent.el.classList.toggle('in-zone', inSunZone(ent.x, w));
+  }
+
+  function handleClothTap(ent) {
+    if (!playing || ent.dead || ent.snapped) return;
+    const perfect = inSunZone(ent.x, fw());
+    if (ent.isGold) {
+      ent.snapped = true; sfxFever(); feverTimer = 5.0; document.body.classList.add('fever');
+      combo += 1; updateComboUI(); addScore(250);
+      showPopup(t().feverPop, ent.x, ent.y - 10, 'fever');
+      spawnConfetti(ent.x, ent.y, ['#FFE066', '#FF6B81', '#58E09B', '#70A1FF'], 18);
+      triggerShake(); removeEntity(ent); return;
+    }
+    ent.snapped = true; ent.vx = 0; ent.el.classList.remove('in-zone'); ent.el.classList.add('snapped');
+    ent.el.insertAdjacentHTML('beforeend', buildPinSVG());
+    if (perfect) {
+      combo += 1; updateComboUI();
+      const bonus = 120 + Math.min(combo, 6) * 20;
+      addScore(bonus); sfxSnap(true);
+      showPopup(t().snapPerfect(bonus * (feverTimer > 0 ? 2 : 1)), ent.x, ent.y - 12, 'perfect');
+      spawnConfetti(ent.x, ent.y, ['#FFE066', '#fff', ent.color], 10);
+    } else {
+      combo = 0; updateComboUI(); addScore(40); sfxSnap(false);
+      showPopup(t().snapOk, ent.x, ent.y - 10, 'miss');
+    }
+    const existing = snappedByColor[ent.typeId];
+    if (existing && !existing.dead && existing !== ent) {
+      delete snappedByColor[ent.typeId]; performPairMatch(existing, ent);
+    } else {
+      snappedByColor[ent.typeId] = ent;
+      const snappedList = entities.filter((e) => e.snapped && !e.dead && !e.pairing);
+      if (snappedList.length > 5) {
+        const oldest = snappedList[0];
+        if (snappedByColor[oldest.typeId] === oldest) delete snappedByColor[oldest.typeId];
+        removeEntity(oldest);
+      }
+    }
+  }
+
+  function performPairMatch(a, b) {
+    a.pairing = b.pairing = true;
+    const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+    pairsThisRound += 1; combo += 1; updateComboUI(); addScore(300); sfxPair(); triggerShake();
+    [a, b].forEach((ent) => {
+      ent.el.classList.remove('snapped'); ent.el.classList.add('pairing');
+      ent.el.style.left = `${midX}px`; ent.el.style.top = `${midY}px`;
+      ent.el.style.transform = 'scale(1.22)'; ent.el.style.opacity = '0';
+    });
+    setTimeout(() => {
+      spawnConfetti(midX, midY, [a.color, '#FFE066', '#FF6B81', '#fff'], 16);
+      showPopup(t().pairPop(300 * (feverTimer > 0 ? 2 : 1)), midX, midY - 18, 'pair');
+      removeEntity(a); removeEntity(b);
+    }, 280);
+  }
+
+  function handleCloudTap(ent) {
+    if (!playing || ent.dead) return;
+    sfxCloudPop(); addScore(150);
+    showPopup(t().cloudPop, ent.x, ent.y - 8, 'perfect');
+    spawnConfetti(ent.x, ent.y, ['#74B9FF', '#FFE066', '#FF7B9C', '#58E09B', '#B388FF'], 14);
+    removeEntity(ent);
+  }
+
+  function startGame() {
+    getAudio();
+    entities.slice().forEach(removeEntity);
+    entities = []; snappedByColor = {};
+    score = 0;
+    timeLeft = BASE_SECONDS + (bonusTimeArmed ? 15 : 0);
+    bonusTimeArmed = false;
+    combo = 0; pairsThisRound = 0; feverTimer = 0; spawnCooldown = 0.25; cloudCooldown = 4.0;
+    scoreEl.textContent = '0'; timeEl.textContent = String(timeLeft);
+    timePill.classList.remove('time-low'); document.body.classList.remove('fever');
+    updateComboUI(); applyI18n();
+    startOverlay.classList.add('hidden'); resultOverlay.classList.add('hidden');
+    playing = true; lastTs = performance.now(); spawnCloth();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function endGame() {
+    playing = false; document.body.classList.remove('fever'); sfxEnd();
+    playCount += 1; totalPairs += pairsThisRound;
+    const isNewBest = score > bestScore;
+    if (isNewBest) { bestScore = score; localStorage.setItem('best_score', String(bestScore)); }
+    localStorage.setItem('total_pairs', String(totalPairs));
+    localStorage.setItem('play_count', String(playCount));
+    const d = t();
+    newRecordBadge.classList.toggle('hidden', !isNewBest);
+    resultTitle.textContent = score >= 3000 ? d.resHigh : score >= 1500 ? d.resMid : d.resLow;
+    resultSub.textContent = isNewBest ? d.resSubBest : d.resSubPairs(pairsThisRound);
+    resScore.textContent = score.toLocaleString();
+    resPairs.textContent = String(pairsThisRound);
+    resBest.textContent = bestScore.toLocaleString();
+    playCountLine.textContent = d.playCount(playCount, totalPairs);
+    resultOverlay.classList.remove('hidden'); applyI18n();
+  }
+
+  function loop(ts) {
+    if (!playing) return;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+    timeLeft = Math.max(0, timeLeft - dt);
+    const sec = Math.ceil(timeLeft);
+    timeEl.textContent = String(sec);
+    timePill.classList.toggle('time-low', sec <= 8);
+    if (feverTimer > 0) { feverTimer = Math.max(0, feverTimer - dt); if (feverTimer === 0) document.body.classList.remove('fever'); }
+    spawnCooldown -= dt;
+    if (spawnCooldown <= 0) { spawnCloth(); spawnCooldown = Math.max(0.62, 1.15 - (BASE_SECONDS - Math.min(BASE_SECONDS, timeLeft)) * 0.011); }
+    cloudCooldown -= dt;
+    if (cloudCooldown <= 0) { spawnCloud(); cloudCooldown = 4.6 + Math.random() * 2.8; }
+    const w = fw();
+    for (let i = entities.length - 1; i >= 0; i--) {
+      const ent = entities[i];
+      if (ent.dead) continue;
+      ent.age += dt;
+      if (!ent.snapped) {
+        ent.x += ent.vx * dt; positionEntity(ent);
+        if ((ent.vx > 0 && ent.x > w + 75) || (ent.vx < 0 && ent.x < -75)) removeEntity(ent);
+      }
+    }
+    if (timeLeft <= 0) { endGame(); return; }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', startGame);
+  retryBtn.addEventListener('click', startGame);
+})();
+</script>
+</body>
+</html>
