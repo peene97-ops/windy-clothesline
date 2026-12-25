@@ -263,6 +263,30 @@
     margin: 0 auto;
     z-index: 10;
     min-height: 0;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .tap-ripple {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+    z-index: 25;
+    animation: tapRipple 0.34s ease-out forwards;
+  }
+  .tap-ripple.hit {
+    border-color: #FFE066;
+    background: rgba(255, 224, 102, 0.28);
+  }
+  @keyframes tapRipple {
+    0% { transform: scale(0.35); opacity: 0.95; }
+    100% { transform: scale(1.45); opacity: 0; }
   }
 
   .rope {
@@ -283,31 +307,29 @@
 
   .item {
     position: absolute;
-    width: 74px; height: 82px;
-    margin-left: -37px; margin-top: -12px;
+    width: 88px; height: 96px;
+    margin-left: -44px; margin-top: -12px;
     border: none; background: transparent; padding: 0;
-    cursor: pointer;
+    pointer-events: none;
     z-index: 8;
-    touch-action: manipulation;
     transform-origin: 50% 8px;
     will-change: transform, left, top;
   }
   .item .sprite {
     width: 100%; height: 100%; display: block;
     transition: transform 0.1s ease;
-    filter: drop-shadow(0 6px 8px rgba(20, 60, 90, 0.20));
+    filter: drop-shadow(0 8px 10px rgba(20, 50, 75, 0.26));
   }
-  .item:active .sprite { transform: scale(0.9); }
   .item.in-zone .sprite {
-    filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.95)) drop-shadow(0 6px 8px rgba(20, 60, 90, 0.18));
+    filter: drop-shadow(0 0 12px rgba(255, 228, 120, 0.95)) drop-shadow(0 8px 10px rgba(20, 50, 75, 0.24));
   }
   .item.snapped {
     z-index: 11;
-    animation: swingCloth 1.5s ease-in-out infinite alternate;
+    animation: swingCloth 1.6s ease-in-out infinite alternate;
   }
   @keyframes swingCloth {
-    from { transform: rotate(-6deg); }
-    to { transform: rotate(6deg); }
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
   }
   .item.pairing {
     z-index: 15;
@@ -315,16 +337,17 @@
     transition: left 0.34s cubic-bezier(0.3, 1.4, 0.5, 1), top 0.34s cubic-bezier(0.3, 1.4, 0.5, 1), transform 0.34s ease, opacity 0.28s ease 0.18s;
   }
   .item.evil {
-    width: 78px; height: 64px;
-    margin-left: -39px; margin-top: -32px;
+    width: 94px; height: 76px;
+    margin-left: -47px; margin-top: -38px;
     z-index: 12;
   }
   .pin-svg {
     position: absolute;
-    top: -12px; left: 50%;
+    top: -16px; left: 50%;
     transform: translateX(-50%);
-    width: 24px; height: 30px;
+    width: 22px; height: 34px;
     pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(30, 20, 10, 0.35));
     animation: snapPin 0.2s cubic-bezier(0.2, 1.6, 0.4, 1);
   }
   @keyframes snapPin {
@@ -680,20 +703,40 @@
         <button class="pi-chip" id="piLoginBtn" type="button">π Connect Pi</button>
         <button class="lang-chip" id="langBtn" type="button">EN / 한글</button>
       </div>
-      <svg class="hero-icon" viewBox="0 0 110 88" aria-hidden="true">
-        <g transform="translate(8,8)">
-          <rect x="20" y="0" width="12" height="22" rx="4" fill="#D99B52"/>
-          <path d="M12 16 L40 16 L40 48 C40 62 28 70 16 70 L8 70 C2 70 0 62 4 56 L12 46 Z" fill="#FF7B9C"/>
-          <circle cx="22" cy="36" r="2.8" fill="#16324A"/>
-          <circle cx="32" cy="36" r="2.8" fill="#16324A"/>
-          <path d="M24 42 Q27 46 30 42" stroke="#16324A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <svg class="hero-icon" viewBox="0 0 118 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="heroSock" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFA5BC"/>
+            <stop offset="55%" stop-color="#F16A8D"/>
+            <stop offset="100%" stop-color="#C94168"/>
+          </linearGradient>
+          <linearGradient id="heroCloth" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFF0A8"/>
+            <stop offset="55%" stop-color="#F4C95D"/>
+            <stop offset="100%" stop-color="#D79E28"/>
+          </linearGradient>
+          <linearGradient id="heroPin" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#E7B575"/>
+            <stop offset="50%" stop-color="#C88A44"/>
+            <stop offset="100%" stop-color="#9A6228"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(8,8) rotate(-5 26 20)">
+          <path d="M16 20 L40 20 L40 52 C40 60 36 67 28 71 L14 75 C7 77 3 71 7 64 L16 52 Z" fill="url(#heroSock)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+          <path d="M16 20 L40 20 L40 31 L16 31 Z" fill="#C94168" opacity="0.9"/>
+          <path d="M20 20 v11 M24 20 v11 M28 20 v11 M32 20 v11 M36 20 v11" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+          <path d="M18 36 C21 44 20 52 14 58" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 75 C9 76 5 71 8 65 L15 62 C18 67 18 72 14 75 Z" fill="#FBE6EC" opacity="0.72"/>
+          <rect x="23" y="4" width="9" height="22" rx="2.5" fill="url(#heroPin)"/>
+          <rect x="22" y="13" width="11" height="3.2" rx="1.4" fill="#9AA5B1"/>
         </g>
-        <g transform="translate(52,14) rotate(8)">
-          <rect x="20" y="0" width="12" height="22" rx="4" fill="#D99B52"/>
-          <rect x="4" y="16" width="44" height="46" rx="14" fill="#FFD166"/>
-          <circle cx="19" cy="36" r="2.8" fill="#16324A"/>
-          <circle cx="33" cy="36" r="2.8" fill="#16324A"/>
-          <path d="M22 43 Q26 47 30 43" stroke="#16324A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <g transform="translate(56,12) rotate(7 26 20)">
+          <path d="M6 18 Q28 12 50 18 L54 64 Q34 72 10 66 Z" fill="url(#heroCloth)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+          <path d="M10 22 Q28 16 47 22 L50 61 Q33 67 13 62 Z" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+          <path d="M22 16 C25 32 22 48 24 65" fill="none" stroke="rgba(160,105,0,0.2)" stroke-width="3.5"/>
+          <path d="M35 16 C37 32 34 48 39 64" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="2.5"/>
+          <rect x="23" y="2" width="9" height="22" rx="2.5" fill="url(#heroPin)"/>
+          <rect x="22" y="11" width="11" height="3.2" rx="1.4" fill="#9AA5B1"/>
         </g>
       </svg>
       <h1 id="titleEl">찰칵! 바람 빨랫줄</h1>
@@ -1137,31 +1180,234 @@
     if (soundOn) sfxSnap(true);
   });
 
-  /* ---------------- Sprites ---------------- */
+  /* ---------------- Realistic Fabric Sprites ---------------- */
+  let svgUid = 0;
+  function shadeHex(hex, amt) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    const r = Math.max(0, Math.min(255, ((n >> 16) & 255) + amt));
+    const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+    const b = Math.max(0, Math.min(255, (n & 255) + amt));
+    return `rgb(${r},${g},${b})`;
+  }
+
   function buildClothSVG(shape, color, shade, isGold) {
-    const c = isGold ? '#FFD700' : color;
-    const s = isGold ? '#E59F00' : shade;
-    const face = `<circle cx="29" cy="40" r="2.8" fill="#16324A"/><circle cx="43" cy="40" r="2.8" fill="#16324A"/><circle cx="23" cy="44" r="2.5" fill="rgba(255,107,129,0.45)"/><circle cx="49" cy="44" r="2.5" fill="rgba(255,107,129,0.45)"/><path d="M32 46 Q36 50 40 46" stroke="#16324A" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-    const sparkle = isGold ? `<text x="54" y="20" font-size="16">✨</text>` : '';
-    if (shape === 'sock') return `<svg class="sprite" viewBox="0 0 72 80"><path d="M22 10 L50 10 L50 48 C50 64 38 72 22 72 L15 72 C7 72 5 63 11 56 L22 46 Z" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="21" y="10" width="30" height="10" rx="4" fill="${s}"/>${face}${sparkle}</svg>`;
-    if (shape === 'mitten') return `<svg class="sprite" viewBox="0 0 72 80"><path d="M20 26 C20 12 52 12 52 26 L52 44 C60 44 62 55 54 58 L50 58 L50 66 C50 70 46 72 42 72 L30 72 C24 72 20 68 20 62 Z" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="19" y="56" width="34" height="11" rx="5" fill="${s}"/>${face}${sparkle}</svg>`;
-    if (shape === 'beanie') return `<svg class="sprite" viewBox="0 0 72 80"><circle cx="36" cy="14" r="7" fill="${s}" stroke="#fff" stroke-width="2"/><path d="M12 50 C12 24 60 24 60 50 L60 64 C60 68 56 70 52 70 L20 70 C16 70 12 68 12 64 Z" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="10" y="52" width="52" height="14" rx="7" fill="${s}"/>${face}${sparkle}</svg>`;
-    if (shape === 'kerchief') return `<svg class="sprite" viewBox="0 0 72 80"><path d="M12 18 Q36 10 60 18 L60 62 Q36 72 12 62 Z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M12 54 Q36 62 60 54" fill="none" stroke="${s}" stroke-width="5" stroke-linecap="round"/>${face}${sparkle}</svg>`;
-    return `<svg class="sprite" viewBox="0 0 72 80"><rect x="14" y="10" width="44" height="60" rx="12" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="14" y="54" width="44" height="8" rx="3" fill="${s}"/>${face}${sparkle}</svg>`;
+    const u = `c${++svgUid}`;
+    const cMain = isGold ? '#F4C430' : color;
+    const cLight = isGold ? '#FFF4A3' : shadeHex(color, 34);
+    const cDark = isGold ? '#B87B00' : shadeHex(shade, -28);
+    const cRib = isGold ? '#D49A14' : shadeHex(shade, -12);
+    const cAccent = isGold ? '#FFF9CC' : 'rgba(255,255,255,0.68)';
+    const sparkle = isGold ? `<g><path d="M62 12 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#FFFBE0" stroke="#D49A14" stroke-width="0.6"/><circle cx="16" cy="24" r="2" fill="#FFFBE0"/></g>` : '';
+
+    if (shape === 'sock') {
+      // Realistic ribbed cotton crew sock with stitched heel, toe patch & crease shading
+      return `<svg class="sprite" viewBox="0 0 84 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stop-color="${cLight}"/>
+            <stop offset="38%" stop-color="${cMain}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+          <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="${cMain}"/>
+            <stop offset="50%" stop-color="${cRib}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+        </defs>
+        <path d="M27 12 L55 12 L55 52 C55 62 51 71 42 76 L21 84 C12 87 6 80 11 72 C14 66 23 60 27 52 Z" fill="url(#${u}g)"/>
+        <!-- Ribbed elastic cuff -->
+        <path d="M26 11 L56 11 L56 26 C46 28 36 28 26 26 Z" fill="url(#${u}r)"/>
+        <path d="M30 11 v15 M35 11 v16 M40 11 v16 M45 11 v16 M50 11 v15" stroke="rgba(255,255,255,0.28)" stroke-width="1.4"/>
+        <path d="M26 21 C36 23 46 23 56 21" fill="none" stroke="${cAccent}" stroke-width="2.4"/>
+        <!-- Stitched heel patch -->
+        <path d="M55 50 C45 50 40 59 42 76 C50 71 55 62 55 50 Z" fill="${cAccent}" opacity="0.52"/>
+        <!-- Reinforced toe patch -->
+        <path d="M22 68 C16 69 11 73 10 78 C9 83 14 86 21 84 C27 81 26 73 22 68 Z" fill="${cAccent}" opacity="0.62"/>
+        <!-- Natural fabric weave & fold highlight -->
+        <path d="M31 32 C34 42 33 52 26 60" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M46 31 C49 41 48 49 45 55" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M28 13 L28 52 C24 60 15 66 12 72" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.1" stroke-dasharray="2.5 2.5"/>
+        ${sparkle}
+      </svg>`;
+    }
+
+    if (shape === 'mitten') {
+      // Realistic knitted winter mitten with thumb, cuff ribbing & subtle cable knit
+      return `<svg class="sprite" viewBox="0 0 84 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="${u}g" x1="0.1" y1="0" x2="0.95" y2="0.8">
+            <stop offset="0%" stop-color="${cLight}"/>
+            <stop offset="45%" stop-color="${cMain}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+          <linearGradient id="${u}c" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="${cLight}"/>
+            <stop offset="50%" stop-color="${cRib}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+        </defs>
+        <!-- Hanging cuff at top, mitten facing down naturally on line -->
+        <path d="M26 26 L56 26 L56 54 C65 54 69 63 62 67 L55 68 L55 72 C55 83 47 87 40 87 C31 87 24 81 24 70 L24 30 Z" fill="url(#${u}g)"/>
+        <!-- Thumb seam shadow -->
+        <path d="M55 54 C52 57 52 63 55 68" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Knit ribbing cuff -->
+        <rect x="23" y="13" width="35" height="17" rx="4.5" fill="url(#${u}c)"/>
+        <path d="M28 14 v15 M33 14 v15 M38 14 v15 M43 14 v15 M48 14 v15 M53 14 v15" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+        <path d="M24 27 H57" stroke="rgba(0,0,0,0.14)" stroke-width="1.4"/>
+        <!-- Cable knit center stitches -->
+        <path d="M35 37 q3 4 0 8 q-3 4 0 8 q3 4 0 8 q-3 4 0 8" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M44 37 q-3 4 0 8 q3 4 0 8 q-3 4 0 8 q3 4 0 8" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M28 34 L28 69 C28 76 32 81 38 82" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-linecap="round"/>
+        ${sparkle}
+      </svg>`;
+    }
+
+    if (shape === 'beanie') {
+      // Realistic folded-brim knit beanie with yarn pom-pom & rib grooves
+      return `<svg class="sprite" viewBox="0 0 84 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0.6">
+            <stop offset="0%" stop-color="${cLight}"/>
+            <stop offset="42%" stop-color="${cMain}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+          <radialGradient id="${u}p" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="55%" stop-color="${cLight}"/>
+            <stop offset="100%" stop-color="${cRib}"/>
+          </radialGradient>
+        </defs>
+        <!-- Hanging wool dome -->
+        <path d="M16 32 C16 14 68 14 68 32 L70 58 C70 64 66 68 60 68 L24 68 C18 68 14 64 14 58 Z" fill="url(#${u}g)"/>
+        <!-- Vertical knit ribs -->
+        <path d="M24 22 C22 36 22 48 22 60 M32 19 C30 35 30 48 30 60 M42 18 C42 35 42 48 42 60 M52 19 C54 35 54 48 54 60 M60 22 C62 36 62 48 62 60" fill="none" stroke="rgba(0,0,0,0.11)" stroke-width="1.6"/>
+        <path d="M27 21 C25 36 25 48 25 58 M36 18 C35 35 35 48 35 58 M47 18 C48 35 48 48 48 58" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+        <!-- Folded cuff brim -->
+        <rect x="11" y="53" width="62" height="19" rx="6" fill="url(#${u}g)"/>
+        <path d="M11 55 H73" stroke="rgba(0,0,0,0.18)" stroke-width="1.6"/>
+        <path d="M18 56 v15 M25 56 v15 M32 56 v15 M39 56 v15 M46 56 v15 M53 56 v15 M60 56 v15 M67 56 v15" stroke="rgba(255,255,255,0.25)" stroke-width="1.6"/>
+        <!-- Subtle stitched leather logo patch -->
+        <rect x="52" y="59" width="12" height="8" rx="2" fill="#8C5A34" opacity="0.85"/>
+        <rect x="53.2" y="60.2" width="9.6" height="5.6" rx="1.2" fill="none" stroke="rgba(255,235,200,0.55)" stroke-width="0.8" stroke-dasharray="1.5 1.2"/>
+        <!-- Fluffy pom-pom -->
+        <circle cx="42" cy="14" r="9.5" fill="url(#${u}p)"/>
+        <path d="M36 9 c2 2 1 5 3 7 M45 7 c-1 3 2 5 4 4 M38 18 c3 -1 5 1 6 2" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.3" stroke-linecap="round"/>
+        ${sparkle}
+      </svg>`;
+    }
+
+    if (shape === 'kerchief') {
+      // Realistic billowing linen handkerchief with woven grid & stitched hem
+      return `<svg class="sprite" viewBox="0 0 84 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0.8">
+            <stop offset="0%" stop-color="${cLight}"/>
+            <stop offset="36%" stop-color="${cMain}"/>
+            <stop offset="72%" stop-color="${cRib}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+        </defs>
+        <!-- Billowing cloth body -->
+        <path d="M16 14 Q42 18 68 14 L74 72 Q54 83 36 74 Q20 68 10 78 Z" fill="url(#${u}g)"/>
+        <!-- Natural drape fold shadows -->
+        <path d="M30 17 C33 36 28 56 34 73 L46 76 C41 56 44 36 42 17 Z" fill="rgba(0,0,0,0.09)"/>
+        <path d="M51 17 C55 37 50 56 57 76 L64 75 C58 55 61 36 58 16 Z" fill="rgba(255,255,255,0.20)"/>
+        <!-- Linen woven grid lines -->
+        <path d="M16 32 Q42 35 69 31 M14 50 Q42 53 71 49 M12 66 Q42 70 73 65" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+        <path d="M27 16 L24 72 M42 17 L41 75 M57 16 L60 75" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+        <!-- Stitched outer hem -->
+        <path d="M19 18 Q42 22 65 18 L70 68 Q53 78 36 70 Q22 65 14 72 Z" fill="none" stroke="${cAccent}" stroke-width="1.3" stroke-dasharray="3.2 2.4"/>
+        <path d="M16 14 Q42 18 68 14" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        ${sparkle}
+      </svg>`;
+    }
+
+    // 'towel': Realistic waffle cotton bath towel with double border stripes & cotton fringe
+    return `<svg class="sprite" viewBox="0 0 84 96" aria-hidden="true">
+      <defs>
+        <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0.2">
+          <stop offset="0%" stop-color="${cLight}"/>
+          <stop offset="30%" stop-color="${cMain}"/>
+          <stop offset="56%" stop-color="${cRib}"/>
+          <stop offset="82%" stop-color="${cMain}"/>
+          <stop offset="100%" stop-color="${cDark}"/>
+        </linearGradient>
+      </defs>
+      <!-- Main towel body -->
+      <path d="M18 14 Q42 17 66 14 L68 74 Q42 78 16 74 Z" fill="url(#${u}g)"/>
+      <!-- Subtle waffle weave texture -->
+      <path d="M20 26 H65 M20 34 H65 M20 42 H65 M20 50 H66 M20 58 H66" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/>
+      <path d="M26 18 V62 M34 18 V62 M42 18 V62 M50 18 V62 M58 18 V62" stroke="rgba(0,0,0,0.08)" stroke-width="1.1"/>
+      <!-- Soft vertical drape folds -->
+      <path d="M31 15 L30 75" stroke="rgba(255,255,255,0.28)" stroke-width="4" opacity="0.55"/>
+      <path d="M47 16 L48 75" stroke="rgba(0,0,0,0.12)" stroke-width="4.5" opacity="0.55"/>
+      <!-- Woven dobby border stripes -->
+      <path d="M17 61 Q42 64 67 61" stroke="${cAccent}" stroke-width="4.5" fill="none"/>
+      <path d="M17 67.5 Q42 70.5 67 67.5" stroke="${cAccent}" stroke-width="2" fill="none" opacity="0.8"/>
+      <!-- Cotton fringe tassels along bottom -->
+      <path d="M19 75 v7 M24 75.5 v7 M29 76 v7 M34 76 v7 M39 76 v7 M44 76 v7 M49 76 v7 M54 76 v7 M59 75.5 v7 M64 75 v7" stroke="#F4EFE6" stroke-width="2" stroke-linecap="round"/>
+      ${sparkle}
+    </svg>`;
   }
 
   function buildCloudSVG() {
-    return `<svg class="sprite" viewBox="0 0 78 64"><path d="M18 48 C8 48 6 34 16 30 C16 14 38 10 46 22 C58 14 72 24 68 36 C74 40 72 48 62 48 Z" fill="#576574" stroke="#fff" stroke-width="2.5"/><circle cx="30" cy="34" r="2.8" fill="#fff"/><circle cx="48" cy="34" r="2.8" fill="#fff"/><path d="M26 28 L34 31 M52 28 L44 31" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M33 41 Q39 37 45 41" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M26 52 L24 58 M39 52 L37 59 M52 52 L50 58" stroke="#74B9FF" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+    const u = `cl${++svgUid}`;
+    return `<svg class="sprite" viewBox="0 0 94 76" aria-hidden="true">
+      <defs>
+        <linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8A99A8"/>
+          <stop offset="55%" stop-color="#536271"/>
+          <stop offset="100%" stop-color="#313D4A"/>
+        </linearGradient>
+        <radialGradient id="${u}h" cx="40%" cy="28%" r="55%">
+          <stop offset="0%" stop-color="#B7C4D0" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#536271" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <!-- Rain streaks behind/under cloud -->
+      <path d="M26 54 L22 68 M38 56 L34 71 M50 55 L46 70 M62 56 L58 70 M72 54 L68 66" stroke="rgba(162,216,255,0.85)" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Volumetric layered raincloud -->
+      <path d="M20 52 C10 52 6 40 16 34 C15 20 30 14 40 20 C48 8 69 12 72 27 C84 28 88 42 78 50 C74 52 68 52 62 52 Z" fill="url(#${u}g)"/>
+      <path d="M20 52 C10 52 6 40 16 34 C15 20 30 14 40 20 C48 8 69 12 72 27 C84 28 88 42 78 50 C74 52 68 52 62 52 Z" fill="url(#${u}h)"/>
+      <path d="M18 47 Q47 53 76 47" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+    </svg>`;
   }
 
   function buildPinSVG() {
+    const u = `p${++svgUid}`;
     if (activeSkin === 'rainbow') {
-      return `<svg class="pin-svg" viewBox="0 0 24 30"><rect x="6" y="0" width="5" height="28" rx="2.5" fill="#FF6B81" stroke="#8E1B3A" stroke-width="1"/><rect x="13" y="0" width="5" height="28" rx="2.5" fill="#58E09B" stroke="#1E7B4E" stroke-width="1"/><rect x="4" y="12" width="16" height="4" rx="2" fill="#FFE066"/></svg>`;
+      return `<svg class="pin-svg" viewBox="0 0 22 34" aria-hidden="true">
+        <defs><linearGradient id="${u}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6B81"/><stop offset="50%" stop-color="#FFE066"/><stop offset="100%" stop-color="#58E09B"/></linearGradient></defs>
+        <path d="M6 2 L10 2 L9.5 32 L6.5 32 Z" fill="url(#${u}rb)" stroke="#8E1B3A" stroke-width="0.6"/>
+        <path d="M12 2 L16 2 L15.5 32 L12.5 32 Z" fill="url(#${u}rb)" stroke="#1E7B4E" stroke-width="0.6"/>
+        <rect x="4.5" y="13" width="13" height="5" rx="2" fill="#E2E8F0" stroke="#475569" stroke-width="0.7"/>
+        <circle cx="11" cy="15.5" r="2.2" fill="#94A3B8"/>
+      </svg>`;
     }
     if (activeSkin === 'gold') {
-      return `<svg class="pin-svg" viewBox="0 0 24 30"><rect x="6" y="0" width="5" height="28" rx="2.5" fill="#FFD700" stroke="#9A6400" stroke-width="1"/><rect x="13" y="0" width="5" height="28" rx="2.5" fill="#FFE873" stroke="#9A6400" stroke-width="1"/><rect x="4" y="12" width="16" height="4" rx="2" fill="#D48806"/></svg>`;
+      return `<svg class="pin-svg" viewBox="0 0 22 34" aria-hidden="true">
+        <defs><linearGradient id="${u}gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FFF3A0"/><stop offset="50%" stop-color="#E5AA1F"/><stop offset="100%" stop-color="#9A6400"/></linearGradient></defs>
+        <path d="M6 2 L10 2 L9.5 32 L6.5 32 Z" fill="url(#${u}gd)"/>
+        <path d="M12 2 L16 2 L15.5 32 L12.5 32 Z" fill="url(#${u}gd)"/>
+        <rect x="4.5" y="13" width="13" height="5" rx="2" fill="#B8860B"/>
+        <circle cx="11" cy="15.5" r="2.2" fill="#FFF8DC"/>
+      </svg>`;
     }
-    return `<svg class="pin-svg" viewBox="0 0 24 30"><rect x="6" y="0" width="5" height="28" rx="2.5" fill="#D99B52" stroke="#8E581E" stroke-width="1"/><rect x="13" y="0" width="5" height="28" rx="2.5" fill="#E6AE67" stroke="#8E581E" stroke-width="1"/><rect x="4" y="12" width="16" height="4" rx="2" fill="#8E581E"/></svg>`;
+    // Realistic birch wooden spring clothespin with steel coil spring
+    return `<svg class="pin-svg" viewBox="0 0 22 34" aria-hidden="true">
+      <defs>
+        <linearGradient id="${u}wd" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#EED0A2"/>
+          <stop offset="48%" stop-color="#CFA063"/>
+          <stop offset="100%" stop-color="#A67438"/>
+        </linearGradient>
+      </defs>
+      <path d="M5.5 2 L10 2 L9.6 32 L6.6 32 L6.6 21 L5.5 14 Z" fill="url(#${u}wd)" stroke="#7F5321" stroke-width="0.6"/>
+      <path d="M12 2 L16.5 2 L16.5 14 L15.4 21 L15.4 32 L12.4 32 Z" fill="url(#${u}wd)" stroke="#7F5321" stroke-width="0.6"/>
+      <rect x="4.2" y="13.5" width="13.6" height="4.8" rx="1.8" fill="#CBD5E1" stroke="#475569" stroke-width="0.7"/>
+      <circle cx="11" cy="15.9" r="2.1" fill="#64748B"/>
+      <circle cx="10.4" cy="15.3" r="0.8" fill="#F1F5F9"/>
+    </svg>`;
   }
 
   /* ---------------- Game Loop ---------------- */
@@ -1211,31 +1457,73 @@
     entities = entities.filter((e) => e !== ent);
   }
 
+  function spawnRipple(x, y, isHit) {
+    const r = document.createElement('div');
+    r.className = `tap-ripple${isHit ? ' hit' : ''}`;
+    r.style.left = `${x}px`;
+    r.style.top = `${y}px`;
+    field.appendChild(r);
+    setTimeout(() => r.remove(), 360);
+  }
+
+  function handleFieldPointerDown(e) {
+    if (!playing) return;
+    if (e.isPrimary === false) return;
+    e.preventDefault();
+    const rect = field.getBoundingClientRect();
+    const tx = e.clientX - rect.left;
+    const ty = e.clientY - rect.top;
+
+    // Forgiving proximity hit test: checks all live, unsnapped items (ignoring pinned ones!)
+    // Includes slight motion-lead (+0.05s) so fast-moving laundry catches accurately.
+    let best = null;
+    let bestScore = Infinity;
+    for (let i = 0; i < entities.length; i++) {
+      const ent = entities[i];
+      if (ent.dead || (ent.kind === 'cloth' && ent.snapped)) continue;
+      const cx = ent.x + ent.vx * 0.04;
+      const cy = ent.y + (ent.kind === 'cloud' ? 0 : 34);
+      const rx = ent.kind === 'cloud' ? 68 : 66;
+      const ry = ent.kind === 'cloud' ? 58 : 74;
+      const dx = (tx - cx) / rx;
+      const dy = (ty - cy) / ry;
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= 1.0 && d2 < bestScore) {
+        bestScore = d2;
+        best = ent;
+      }
+    }
+
+    spawnRipple(tx, ty, !!best);
+    if (!best) return;
+    if (best.kind === 'cloud') handleCloudTap(best);
+    else handleClothTap(best);
+  }
+  field.addEventListener('pointerdown', handleFieldPointerDown, { passive: false });
+
   function spawnCloth() {
     const w = fw();
     const lineIdx = Math.floor(Math.random() * 3);
     const dir = Math.random() < 0.5 ? 1 : -1;
     const isGold = Math.random() < 0.11;
     const type = CLOTH_TYPES[Math.floor(Math.random() * CLOTH_TYPES.length)];
-    const baseSpeed = 82 + Math.min(72, (BASE_SECONDS - Math.min(BASE_SECONDS, timeLeft)) * 1.6);
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'item';
-    btn.innerHTML = buildClothSVG(type.shape, type.color, type.shade, isGold);
-    const ent = { id: nextId++, kind: 'cloth', typeId: isGold ? 'gold' : type.id, color: isGold ? '#FFD700' : type.color, isGold, lineIdx, x: dir === 1 ? -46 : w + 46, vx: (baseSpeed + Math.random() * 38) * dir, snapped: false, dead: false, el: btn, age: 0 };
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleClothTap(ent); });
-    field.appendChild(btn); entities.push(ent); positionEntity(ent);
+    const baseSpeed = 80 + Math.min(68, (BASE_SECONDS - Math.min(BASE_SECONDS, timeLeft)) * 1.5);
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = buildClothSVG(type.shape, type.color, type.shade, isGold);
+    const ent = { id: nextId++, kind: 'cloth', typeId: isGold ? 'gold' : type.id, color: isGold ? '#F4C430' : type.color, isGold, lineIdx, x: dir === 1 ? -52 : w + 52, vx: (baseSpeed + Math.random() * 34) * dir, snapped: false, dead: false, el, age: 0 };
+    field.appendChild(el); entities.push(ent); positionEntity(ent);
   }
 
   function spawnCloud() {
     const w = fw();
     const lineIdx = Math.floor(Math.random() * 3);
     const dir = Math.random() < 0.5 ? 1 : -1;
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'item evil';
-    btn.innerHTML = buildCloudSVG();
-    const ent = { id: nextId++, kind: 'cloud', lineIdx, x: dir === 1 ? -50 : w + 50, vx: (70 + Math.random() * 35) * dir, dead: false, el: btn, age: 0 };
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleCloudTap(ent); });
-    field.appendChild(btn); entities.push(ent); positionEntity(ent);
+    const el = document.createElement('div');
+    el.className = 'item evil';
+    el.innerHTML = buildCloudSVG();
+    const ent = { id: nextId++, kind: 'cloud', lineIdx, x: dir === 1 ? -56 : w + 56, vx: (68 + Math.random() * 32) * dir, dead: false, el, age: 0 };
+    field.appendChild(el); entities.push(ent); positionEntity(ent);
   }
 
   function positionEntity(ent) {
